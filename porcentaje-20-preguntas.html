@@ -190,6 +190,7 @@
   .done .opt { cursor: default; }
 
   .why { display: grid; gap: 4px; font-size: .88rem; color: var(--ink-soft); }
+  .wc { font-size: .78rem; color: var(--ink-soft); justify-self: end; font-variant-numeric: tabular-nums; }
   .sol {
     border-top: 1px dashed var(--line);
     padding-top: 12px;
@@ -322,7 +323,8 @@
       '<p class="q-text">' + P(it.q) + '</p></div>' +
       '<div class="opts" role="radiogroup" aria-label="Pregunta ' + (i + 1) + '">' + opts + '</div>' +
       '<label class="why" for="e' + i + '">Explicación breve de tu razonamiento' +
-      '<textarea id="e' + i + '" placeholder="Escribe aquí los pasos o la idea que usaste"></textarea></label>' +
+      '<textarea id="e' + i + '" placeholder="Escribe aquí los pasos o la idea que usaste"></textarea>' +
+      '<span class="wc" id="w' + i + '">Palabras: 0</span></label>' +
       '<div class="sol" id="sol' + i + '" hidden></div>' +
       '</article>';
   }).join("");
@@ -348,6 +350,16 @@
     if (n === Q.length) { warn.hidden = true; warned = false; finish.textContent = "Finalizar y ver resultados"; }
   }
   quiz.addEventListener("change", function () { if (!finished) update(); });
+
+  function words(t) { var m = t.trim().match(/\S+/g); return m ? m.length : 0; }
+  function countWords(i) {
+    document.getElementById("w" + i).textContent = "Palabras: " + words(document.getElementById("e" + i).value);
+  }
+  quiz.addEventListener("input", function (ev) {
+    var t = ev.target;
+    if (t.tagName === "TEXTAREA") countWords(+t.id.slice(1));
+  });
+  for (var k = 0; k < Q.length; k++) countWords(k);
 
   function showResults() {
     finished = true;
